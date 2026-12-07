@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banco de Alimentos — Controle de doações e estoque</title>
+  <meta name="description" content="MVP de controle de doações, estoque e distribuição para bancos de alimentos comunitários. ODS 2 — Fome Zero.">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+
+  <header class="masthead">
+    <div class="masthead__inner">
+      <div class="masthead__brand">
+        <span class="eyebrow">ODS 2 · Fome Zero</span>
+        <h1>Banco de Alimentos</h1>
+        <p class="masthead__sub">Controle de doações, estoque e distribuição comunitária</p>
+      </div>
+
+      <div class="a11y" role="group" aria-labelledby="a11y-titulo">
+        <h2 class="a11y__titulo" id="a11y-titulo">Acessibilidade</h2>
+        <div class="a11y__botoes">
+          <button type="button" id="btn-voz" class="btn btn--voz" aria-describedby="voz-ajuda">
+            <span aria-hidden="true">🔊</span> Ouvir resumo do estoque
+          </button>
+          <button type="button" id="btn-contraste" aria-pressed="false" class="btn btn--ghost">
+            Alto contraste
+          </button>
+          <button type="button" id="btn-fonte" aria-pressed="false" class="btn btn--ghost">
+            Fonte ampliada
+          </button>
+        </div>
+        <p class="a11y__ajuda" id="voz-ajuda">
+          Lê em voz alta os totais do estoque, para voluntários com baixa visão ou baixa alfabetização.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <div class="leitor" id="leitor" hidden aria-hidden="true">
+    <div class="leitor__inner">
+      <span class="leitor__badge"><span class="leitor__onda" aria-hidden="true"></span> Lendo em voz alta</span>
+      <p class="leitor__texto" id="leitor-texto"></p>
+    </div>
+  </div>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <main id="conteudo" class="wrap">
+
+    <section class="secao" aria-labelledby="resumo-titulo">
+      <div class="secao__cabeca">
+        <h2 id="resumo-titulo">Panorama de hoje</h2>
+        <p class="secao__nota">Saldo calculado a partir de todas as doações e entregas registradas.</p>
+      </div>
+
+      <div class="placar" id="placar">
+        <article class="placar__item">
+          <span class="placar__rotulo">Alimentos em estoque</span>
+          <strong class="placar__numero" id="kpi-alimentos">—</strong>
+          <span class="placar__unidade">itens de catálogo</span>
+        </article>
+        <article class="placar__item">
+          <span class="placar__rotulo">Total em peso</span>
+          <strong class="placar__numero" id="kpi-kg">—</strong>
+          <span class="placar__unidade">quilos disponíveis</span>
+        </article>
+        <article class="placar__item">
+          <span class="placar__rotulo">Total em volume</span>
+          <strong class="placar__numero" id="kpi-litros">—</strong>
+          <span class="placar__unidade">litros disponíveis</span>
+        </article>
+        <article class="placar__item placar__item--alerta">
+          <span class="placar__rotulo">Vencendo em 7 dias</span>
+          <strong class="placar__numero" id="kpi-alertas">—</strong>
+          <span class="placar__unidade">precisam sair primeiro</span>
+        </article>
+        <article class="placar__item">
+          <span class="placar__rotulo">Entregas realizadas</span>
+          <strong class="placar__numero" id="kpi-entregas">—</strong>
+          <span class="placar__unidade">famílias e casas de apoio</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="estoque-titulo">
+      <div class="secao__cabeca">
+        <h2 id="estoque-titulo">Estoque por alimento</h2>
+        <p class="secao__nota">Ordenado pelo risco de perda: o que vence antes aparece primeiro.</p>
+      </div>
+
+      <div class="tabela-rolagem" tabindex="0" role="region" aria-labelledby="estoque-titulo">
+        <table class="tabela">
+          <caption class="sr-only">Saldo disponível de cada alimento, com validade mais próxima e situação</caption>
+          <thead>
+            <tr>
+              <th scope="col">Alimento</th>
+              <th scope="col">Categoria</th>
+              <th scope="col" class="num">Disponível</th>
+              <th scope="col">Validade mais próxima</th>
+              <th scope="col">Situação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-estoque">
+            <tr><td colspan="5" class="vazio">Carregando estoque…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="colunas">
+      <section class="secao cartao" aria-labelledby="doacao-titulo">
+        <div class="secao__cabeca">
+          <h2 id="doacao-titulo">Registrar doação</h2>
+          <p class="secao__nota">Lotes vencidos são recusados automaticamente.</p>
+        </div>
+
+        <form id="form-doacao" novalidate>
+          <div class="campo">
+            <label for="doador">Nome do doador</label>
+            <input type="text" id="doador" name="doador" autocomplete="organization" required>
+          </div>
+          <div class="campo">
+            <label for="doacao-alimento">Alimento</label>
+            <select id="doacao-alimento" name="alimento" required></select>
+          </div>
+          <div class="campo-duplo">
+            <div class="campo">
+              <label for="doacao-quantidade">Quantidade</label>
+              <input type="number" id="doacao-quantidade" name="quantidade" min="0.01" step="0.01" required>
+            </div>
+            <div class="campo">
+              <label for="doacao-validade">Validade <span class="opcional">(opcional)</span></label>
+              <input type="date" id="doacao-validade" name="validade">
+            </div>
+          </div>
+          <p class="erro" id="erro-doacao" role="alert" hidden></p>
+          <button type="submit" class="btn btn--solido">Registrar doação</button>
+        </form>
+      </section>
+
+      <section class="secao cartao" aria-labelledby="entrega-titulo">
+        <div class="secao__cabeca">
+          <h2 id="entrega-titulo">Registrar entrega</h2>
+          <p class="secao__nota">O sistema bloqueia entregas acima do saldo disponível.</p>
+        </div>
+
+        <form id="form-entrega" novalidate>
+          <div class="campo">
+            <label for="beneficiario">Família ou organização</label>
+            <input type="text" id="beneficiario" name="beneficiario" required>
+          </div>
+          <div class="campo">
+            <label for="entrega-alimento">Alimento</label>
+            <select id="entrega-alimento" name="alimento" required></select>
+          </div>
+          <div class="campo">
+            <label for="entrega-quantidade">Quantidade</label>
+            <input type="number" id="entrega-quantidade" name="quantidade" min="0.01" step="0.01" required>
+          </div>
+          <p class="erro" id="erro-entrega" role="alert" hidden></p>
+          <button type="submit" class="btn btn--solido">Registrar entrega</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape__inner">
+      <p><strong>Banco de Alimentos MVP</strong> — Experiência Prática III · Projeto de Software</p>
+      <p>Contribui com o <abbr title="Objetivo de Desenvolvimento Sustentável">ODS</abbr> 2 — Fome Zero: reduz perdas de alimentos e acelera a entrega a quem precisa.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
