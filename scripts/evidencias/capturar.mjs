@@ -9,7 +9,7 @@ import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
 const BASE = 'http://localhost:8080';
-const SAIDA = 'evidencias';
+const SAIDA = 'docs/evidencias';
 
 mkdirSync(SAIDA, { recursive: true });
 
