@@ -54,7 +54,7 @@ public class DistribuicaoService {
                         "A quantidade de %s precisa ser maior que zero.".formatted(alimento.getNome()));
             }
 
-            BigDecimal disponivel = estoqueService.saldoDe(alimento.getId());
+            BigDecimal disponivel = estoqueService.saldoDe(entregue.alimentoId());
             if (entregue.quantidade().compareTo(disponivel) > 0) {
                 throw new RegraNegocioException(
                         "Saldo insuficiente de %s: disponivel %s %s.".formatted(

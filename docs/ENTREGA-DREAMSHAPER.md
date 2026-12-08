@@ -45,7 +45,7 @@ O histórico segue o padrão de *commits* semânticos, com prefixo de tipo e esc
 3. `feat(estoque): calcula saldo derivado e alertas de validade` — regras de negócio do estoque.
 4. `feat(api): expoe endpoints REST de doacao, entrega e estoque` — controllers, validação e tratamento de erro.
 5. `feat(painel): interface acessivel com leitura por voz dos totais` — recurso de acessibilidade do MVP.
-6. `test: cobre regras de negocio e fluxo ponta a ponta` — 18 testes unitários e de integração.
+6. `test: cobre regras de negocio e fluxo ponta a ponta` — 25 testes unitários e de integração.
 7. `ci: adiciona pipeline de build, testes e cobertura` — GitHub Actions.
 8. `docs: descreve o problema, o ODS 2 e os recursos de acessibilidade` — README.
 9. `docs: registra descricao do PR e os comentarios de auto-revisao`.
@@ -65,13 +65,13 @@ Os dois já são postados automaticamente pelo script de publicação.
 ## 6. EXECUÇÃO DE TESTES AUTOMATIZADOS
 
 **Print:** terminal após `mvn verify`, com o bloco de resultados do Surefire visível
-(`Tests run: 18, Failures: 0, Errors: 0, Skipped: 0` e `BUILD SUCCESS`).
+(`Tests run: 25, Failures: 0, Errors: 0, Skipped: 0` e `BUILD SUCCESS`).
 
 **Campo de cobertura:** abra `target/site/jacoco/index.html` depois do `mvn verify` e use o percentual da coluna **Instructions**. O mesmo número aparece no resumo da execução do CI, em *Resumo da cobertura (JaCoCo)*.
 
 **Texto:**
 
-A suíte tem 18 testes em dois níveis. Os unitários isolam as regras de negócio com Mockito: cálculo de saldo descontando distribuições, escolha da validade mais próxima entre lotes, classificação por faixa (vencido, crítico em 7 dias, atenção em 30 dias), recusa de lote vencido, de quantidade zerada ou negativa, de doação sem itens e de alimento fora do catálogo, e o bloqueio de entrega acima do saldo. Os de integração sobem o contexto do Spring com H2 e percorrem o caminho completo — controller, serviço, repositório e banco — verificando que a doação entra no estoque, que a entrega reduz o saldo, que o lote vencido é recusado com a mensagem de negócio correta, que o item próximo do vencimento aparece nos alertas e que o resumo soma os totais por unidade de medida.
+A suíte tem 25 testes em dois níveis. Os unitários isolam as regras de negócio com Mockito: cálculo de saldo descontando distribuições, escolha da validade mais próxima entre lotes, classificação por faixa (vencido, crítico em 7 dias, atenção em 30 dias), recusa de lote vencido, de quantidade zerada ou negativa, de doação sem itens e de alimento fora do catálogo, e o bloqueio de entrega acima do saldo. Os de integração sobem o contexto do Spring com H2 e percorrem o caminho completo — controller, serviço, repositório e banco — verificando que a doação entra no estoque, que a entrega reduz o saldo, que o lote vencido é recusado com a mensagem de negócio correta, que o item próximo do vencimento aparece nos alertas e que o resumo soma os totais por unidade de medida.
 
 ## 7. PIPELINE DE INTEGRAÇÃO CONTÍNUA
 
