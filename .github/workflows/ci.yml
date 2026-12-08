@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Build e testes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Compilar o projeto
+        run: mvn -B clean compile
+
+      - name: Executar testes unitarios e de integracao
+        run: mvn -B verify
+
+      - name: Resumo da cobertura (JaCoCo)
+        if: always()
+        run: |
+          REPORT=target/site/jacoco/jacoco.csv
+          if [ ! -f "$REPORT" ]; then
+            echo "Relatorio de cobertura nao encontrado." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          awk -F',' 'NR>1 {miss+=$4; cov+=$5} END {
+            total = miss + cov;
+            pct = (total > 0) ? (cov * 100 / total) : 0;
+            printf "## Cobertura de instrucoes: %.1f%%\n\n", pct;
+            printf "| Metrica | Valor |\n|---|---|\n";
+            printf "| Instrucoes cobertas | %d |\n", cov;
+            printf "| Instrucoes nao cobertas | %d |\n", miss;
+          }' "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          awk -F',' 'NR>1 {miss+=$4; cov+=$5} END {
+            total = miss + cov;
+            printf "Cobertura de instrucoes: %.1f%%\n", (total > 0) ? (cov * 100 / total) : 0;
+          }' "$REPORT"
+
+      - name: Publicar relatorios de teste e cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+          if-no-files-found: ignore
