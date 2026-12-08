@@ -1,0 +1,64 @@
+name: Evidências do MVP
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  capturar:
+    name: Capturar telas do MVP em execução
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Empacotar a aplicacao
+        run: mvn -B -DskipTests package
+
+      - name: Subir a aplicacao
+        run: |
+          nohup java -jar target/banco-de-alimentos-mvp-0.1.0.jar > app.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/api/estoque/resumo > /dev/null; then
+              echo "Aplicacao no ar."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "A aplicacao nao subiu a tempo:"
+          tail -50 app.log
+          exit 1
+
+      - name: Configurar Node e Playwright
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar Playwright
+        run: |
+          npm init -y > /dev/null
+          npm install --no-fund --no-audit playwright
+          npx playwright install --with-deps chromium
+
+      - name: Capturar as telas
+        run: node scripts/evidencias/capturar.mjs
+
+      - name: Publicar as capturas
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-mvp
+          path: evidencias/
+          if-no-files-found: error
+
+      - name: Log da aplicacao em caso de falha
+        if: failure()
+        run: tail -100 app.log || true
